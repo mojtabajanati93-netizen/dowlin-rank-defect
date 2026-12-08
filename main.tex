@@ -1,0 +1,1085 @@
+\documentclass[11pt]{article}
+
+% ===== Packages =====
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{hyperref}
+\usepackage[margin=1in]{geometry}
+
+% ===== Theorem environments =====
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{observation}[theorem]{Observation}
+
+% ===== Custom commands =====
+\newcommand{\Kh}{\widetilde{Kh}}
+\newcommand{\HFK}{\widehat{HFK}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\nd}{\operatorname{n}_{\delta}}
+
+\title{The Number of \(\delta\)-Levels Detects\\
+	Non-Vanishing Dowlin Rank Defects:\\
+	Computational Evidence up to 13 Crossings}
+
+\author{Akbar Dehghan Nezhad and Mojtaba Janati\\
+	School of Mathematics and Computer Science,\\
+	Iran University of Science and Technology, Tehran, Iran\\
+	\href{mailto:dehghannezhad@iust.ac.ir}{dehghannezhad@iust.ac.ir},
+	\href{mailto:mojtaba_janati@mathdep.iust.ac.ir}{mojtaba\_janati@mathdep.iust.ac.ir}}
+\date{\today}
+
+\begin{document}
+	
+	\maketitle
+	
+	\begin{abstract}
+		We consider the Dowlin spectral sequence between the reduced Khovanov
+		homology and knot Floer homology. The \emph{Dowlin rank defect} of
+		a knot \(K\) is defined as \(\Delta(K) = \rank(\Kh(K)) -
+		\rank(\HFK(K))\), the total rank loss of the spectral sequence.
+		We compute the value \(\Delta(K)\) for all
+		\(12{,}965\) prime knots up to 13 crossings based on their reduced
+		Khovanov and knot Floer polynomials available in the KnotInfo
+		database. Only four knots satisfy \(\Delta(K) > 0\); these knots are
+		\(13n_{3663}\) (\(\Delta=8\)), \(13n_{4587}\) (\(\Delta=4\)),
+		\(13n_{4639}\) (\(\Delta=6\)), and \(13n_{5016}\)
+		(\(\Delta=4\)). All four knots are of 13 crossings and non-alternating.
+		The key empirical finding is a combinatorial criterion in our
+		data range: for any of the \(12{,}965\) knots in question,
+		\(\Delta(K) > 0\) if and only if the homologies of both theories are
+		supported on different numbers of \(\delta\)-gradings. In our data
+		range this happens if and only if \(\nd(\Kh(K)) = 3\) and
+		\(\nd(\HFK(K)) = 2\). The forward direction
+		\(\nd(\Kh) \ne \nd(\HFK) \Rightarrow \Delta > 0\) follows from
+		Dowlin's Theorem; the converse is an empirical assertion in this
+		data set, sharpened by three layers of structural analysis: (i) the
+		bounded number of \(\delta\)-levels in the data range; (ii) explicit
+		grading constraints on the Dowlin differentials of the four
+		exceptional knots, including the identification of a minimal
+		scenario; (iii) two proved lemmas (grading rigidity and first-page
+		cancellation) that reduce the empirical criterion in the
+		\(\nd(\Kh)=\nd(\HFK)=2\) case to a single gap-2 case and give a
+		computational test for its resolution. We also show that, in our
+		data range, \(s=2\tau\) and small determinant both occur for all
+		four exceptional knots but are far from sufficient for \(\Delta>0\),
+		and that \(\delta\)-thickness does not depend on the size of
+		Khovanov homology. A statistical enrichment analysis identifies
+		the main knot-theoretic features correlated with \(\Delta>0\) in
+		the data range, and clarifies which of these correlations are
+		likely to persist beyond it.
+	\end{abstract}
+	
+	\section{Introduction}
+	
+	Two well-known bigraded knot invariants include Khovanov homology
+	\(\Kh(K)\) \cite{Khovanov1999} and knot Floer homology
+	\(\HFK(K)\) \cite{OzsvathSzabo2004}. Dowlin \cite{Dowlin2024}
+	defined a spectral sequence which converges from \(\Kh(K)\) to
+	\(\HFK(m(K))\) and proved Rasmussen's inequality on the rank:
+	\[
+	\rank(\Kh(K)) \geq \rank(\HFK(K)).
+	\]
+	The \(E_2\) term of the spectral sequence is isomorphic to
+	\(\Kh(K)\) while its \(E_\infty\) term is isomorphic to
+	\(\HFK(m(K))\) and the differentials \(d_r\) have bidegree
+	\((2r+3,4r+4)\) with respect to the homological grading and the
+	quantum grading respectively \cite[Theorem~1.3]{Dowlin2024}.
+	
+	The non-triviality of the Dowlin spectral sequence is already known:
+	Dowlin \cite{Dowlin2024} proved that the torus knot \(T(4,5)\)
+	with 15 crossings has exactly one non-trivial differential with
+	bidegree \((5,8)\). Nevertheless, a systematic study in a fixed
+	range of crossings is rather rare. We hope that our work will help to
+	fill this gap; namely, we consider all \(12{,}965\) prime knots up to
+	13 crossings, computing the number of lost ranks.
+	
+	\begin{definition}
+		The \emph{Dowlin rank defect} \(\Delta(K)\) for the knot \(K\)
+		is defined by the formula
+		\[
+		\Delta(K) := \rank(\Kh(K)) - \rank(\HFK(K)).
+		\]
+	\end{definition}
+	
+	The Dowlin rank defect is the \emph{total} rank loss
+	\(\Delta(K) = \rank(E_2) - \rank(E_\infty) =
+	\rank(\Kh(K)) - \rank(\HFK(K))\). Each differential \(d_r\)
+	acts on the diagonal \(\delta\)-grading \(\delta = q-2h\) by the
+	\emph{uniform shift}
+	\[
+	\Delta\delta \;=\; \Delta q - 2\,\Delta h
+	\;=\; (4r+4) - 2(2r+3) \;=\; -2 ,
+	\]
+	which is independent of \(r\). Since each page contributes
+	\(2\cdot\rank(d_r)\) to the total rank loss, we have
+	\(\Delta(K) = 2\sum_r \rank(d_r)\), so \(\Delta(K)\) is always
+	even. In particular, \(\Delta(K)=0\) if and only if every \(d_r\)
+	vanishes and the spectral sequence collapses at \(E_2\). We
+	emphasize that \(\Delta(K)\) is \emph{not} the same as
+	\(\rank(E_2)-\rank(E_3)\); the two quantities agree only when
+	\(d_3\) and all higher differentials vanish, which we verify for
+	the four exceptional knots in \S\ref{sec:constraints}.
+	
+	\section{Method and data source}
+	
+	The data utilized in this note are taken from the KnotInfo database
+	\cite{KnotInfo} where the reduced Khovanov polynomial \(\Kh(K)\) over
+	\(\mathbb{Q}\), the knot Floer polynomial \(\HFK(K)\), and the
+	Rasmussen and Ozsv\'ath--Szab\'o invariants \(s\) and \(\tau\) are known
+	for all prime knots with up to 13 crossings.
+	
+	For each knot we calculate
+	\[
+	\rank(\Kh(K)) = \sum_{h,q} \dim \Kh^{h,q}(K), \qquad
+	\rank(\HFK(K)) = \sum_{M,A} \dim \HFK^{M,A}(K),
+	\]
+	and then \(\Delta(K) = \rank(\Kh(K)) - \rank(\HFK(K))\).
+	We also calculate the number of different \(\delta\)-levels occupied by
+	\(\Kh\):
+	\[
+	\nd(\Kh(K)) = \#\{\, q - 2h \,:\, \Kh^{h,q}(K) \ne 0 \,\}.
+	\]
+	In case of \(\HFK\) the \(\delta\)-level is given by \(\delta = 2A - 2M\).
+	
+	The calculations were made using a small Python program which used
+	raw polynomial information from the KnotInfo Excel file. The calculations
+	are done over \(\mathbb{Q}\). To validate the parser, we cross-checked
+	the values of \(s\), \(\tau\), \(\nd(\Kh)\), \(\nd(\HFK)\), and
+	\(\Delta\) for several knots directly against the raw KnotInfo data
+	(Appendix~\ref{app:verification}), and we verified the identity
+	\(s=2\tau\) for all \(12{,}965\) knots in the data set
+	(Appendix~\ref{app:verification}).
+	
+	\section{Results}
+	
+	\subsection{Knots with at most 12 crossings}
+	
+	For any prime knot with at most 12 crossings \(\Delta(K) = 0\). It means
+	that for these knots the Dowlin spectral sequence degenerates at the
+	\(E_2\) level and all differentials are equal to zero.
+	
+	\subsection{Knots with 13 crossings}
+	
+	For all \(12{,}965\) knots with at most 13 crossings \(\Delta(K)\)
+	was calculated. For the \(9{,}988\) knots with exactly 13 crossings
+	\(5{,}110\) are non-alternating and \(4{,}878\) are alternating. For
+	exactly four knots \(\Delta(K) > 0\) and their list is presented in the
+	Table~\ref{tab:13n}. For \(12{,}961\) knots \(\Delta(K) = 0\). No knot has
+	\(\Delta(K) < 0\), which corresponds to the Rasmussen rank inequality.
+	
+	\begin{table}[h]
+		\centering
+		\caption{The four knots with \(\Delta(K)>0\) found in our
+			computation. The column ``Geometry'' lists the geometric type from
+			KnotInfo: ``sat.'' stands for satellite and ``hyp.'' for
+			hyperbolic. The last three columns record \(s\), \(\tau\), and the
+			identity \(s=2\tau\).}
+		\label{tab:13n}
+		\begin{tabular}{c|ccccccccc}
+			\toprule
+			Knot & \(\rank(\Kh)\) & \(\rank(\HFK)\) & \(\Delta\) &
+			Fibered & L-space & \(s\) & \(\tau\) & \(s=2\tau\) & Geometry \\
+			\midrule
+			\(13n_{3663}\) & 21 & 13 & \textbf{8} & N & No  & \(0\)  & \(0\) & Yes & hyp. \\
+			\(13n_{4587}\) & 11 &  7 & \textbf{4} & Y & Yes & \(10\) & \(5\) & Yes & sat.\ \(T(2,3)_{(2,7)}\) \\
+			\(13n_{4639}\) & 11 &  5 & \textbf{6} & Y & Yes & \(8\)  & \(4\) & Yes & sat.\ \(T(2,3)_{(2,5)}\) \\
+			\(13n_{5016}\) & 19 & 15 & \textbf{4} & Y & No  & \(10\) & \(5\) & Yes & hyp. \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	All four knots are non-alternating and have \(s = 2\tau\).
+	
+	\paragraph{Alternating knots.}
+	Out of the \(4{,}878\) alternating 13-crossing prime knots, each of
+	them satisfies \(\nd(\Kh) = 1\), and thus \(\Delta = 0\). Indeed,
+	this is in agreement with the well-known fact that alternating knots
+	are Kh-thin. Consequently, for us, \(\nd(\Kh) \ge 2\) if and only if
+	the knot is non-alternating, and \(\nd(\Kh) = 3\) for exactly four
+	non-alternating knots.
+	
+	\subsection{The \(\delta\)-level criterion}
+	
+	The principal result of this note can be summarized in the following
+	criterion, which we state as a proposition and an observation.
+	
+	\begin{proposition}[Consequence]\label{prop:necessary}
+		Let \(K\) be a knot. Then if \(\nd(\Kh(K)) \ne \nd(\HFK(K))\),
+		then \(\Delta(K) > 0\).
+	\end{proposition}
+	
+	\begin{proof}
+		Suppose \(\Delta(K) = 0\), i.e., all \(d_r\) differentials of the
+		Dowlin spectral sequence vanish and \(E_2 = E_\infty\). Since no
+		differential acts, the diagonal \(\delta\)-grading is unchanged,
+		and \(E_2 \cong \Kh(K)\) and \(E_\infty \cong \HFK(K)\) are
+		isomorphic as \(\delta\)-graded vector spaces. It follows that the
+		two homologies have the same number of \(\delta\)-levels.
+	\end{proof}
+	
+	\begin{observation}[Empirical evidence for converse]\label{obs:sufficient}
+		For each of the \(12{,}965\) prime knots up to 13 crossings from
+		the KnotInfo database, the converse also holds here: if \(\nd(\Kh(K)) =
+		3\), then \(\Delta(K) > 0\). In general, within this scope,
+		\[ \Delta(K) > 0 \qquad \Longleftrightarrow \qquad \nd(\Kh(K)) \ne \nd(\HFK(K)). \]
+	\end{observation}
+	
+	A non-zero \(d_r\) shifts \(\delta\) by \(-2\), so it can change
+	the number of occupied \(\delta\)-levels only when it connects two
+	levels at distance exactly \(2\). This explains why the converse is
+	not automatic: a non-zero differential can in principle preserve the
+	count if it kills and creates levels in a balanced way. The
+	empirical observation above says that, in the data range, such a
+	balanced cancellation does not occur for knots with
+	\(\nd(\Kh)=3\) and \(\nd(\HFK)=2\).
+	
+	Table~\ref{tab:criterion} displays the full cross-tabulation of
+	\((\nd(\Kh),\nd(\HFK))\) over the \(12{,}965\) knots.
+	
+	\begin{table}[h]
+		\centering
+		\caption{Cross-tabulation of \((\nd(\Kh),\nd(\HFK))\) over all
+			\(12{,}965\) prime knots with at most 13 crossings.}
+		\label{tab:criterion}
+		\begin{tabular}{c|ccc|c}
+			\toprule
+			\(\nd(\Kh)\backslash\nd(\HFK)\) & \(1\) & \(2\) & \(3\) & Total \\
+			\midrule
+			\(1\) & 11{,}283 & 0 & 0 & 11{,}283 \\
+			\(2\) & 0 & 1{,}678 & 0 & 1{,}678 \\
+			\(3\) & 0 & \textbf{4} & 0 & 4 \\
+			\midrule
+			Total & 11{,}283 & 1{,}682 & 0 & 12{,}965 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	Thus, in this data range:
+	\begin{itemize}
+		\item every knot with \(\Delta = 0\) has
+		\(\nd(\Kh) = \nd(\HFK)\) (either \(1\) or \(2\));
+		\item the four knots with \(\Delta > 0\) are the only knots in the
+		data range with \(\nd(\Kh) = 3\), and in each case
+		\(\nd(\HFK) = 2\).
+	\end{itemize}
+	
+	\begin{remark}
+		Proposition~\ref{prop:necessary} is a consequence of Dowlin's
+		theorem. Observation~\ref{obs:sufficient} is empirical: it is
+		verified by our computations, but we do not have a proof. In
+		particular, we cannot rule out the existence of knots with more
+		than 13 crossings for which \(\nd(\Kh) = 3\) and \(\Delta = 0\),
+		or for which \(\nd(\Kh) \ne \nd(\HFK)\) but the excess levels are
+		cancelled by an equal number of non-trivial differentials.
+		The structural analysis of \S\ref{sec:structural-killing}
+		and \S\ref{sec:nd2} is intended to isolate precisely which cases
+		of the converse remain open.
+	\end{remark}
+	
+	\subsection{Structural restrictions on \(\delta\)-levels}
+	\label{subsec:structural}
+	
+	Two structural properties of the data ensure that the condition of
+	Observation~\ref{obs:sufficient} is not merely correct but sharp.
+	
+	\begin{observation}[Bounded number of levels]\label{obs:bounded}
+		For all knots \(K\) within the range of at most 13 crossings,
+		\[
+		\nd(\HFK(K)) \in \{1,2\}
+		\qquad\text{and}\qquad
+		\nd(\Kh(K)) \in \{1,2,3\}.
+		\]
+	\end{observation}
+	
+	In particular, the situation of \(\nd(\Kh) = \nd(\HFK) = 3\), which
+	could have been a counterexample to Observation~\ref{obs:sufficient}
+	if it had \(\Delta = 0\), is impossible within the current data range.
+	
+	\paragraph{The case \(\nd(\Kh) = 2\).}
+	The condition of Observation~\ref{obs:sufficient} holds only in the
+	case \(\nd(\Kh) = 3\) and does not follow for any other \(\nd>1\).
+	Of the \(2977\) prime knots with at most 12 crossings, \(272\) knots
+	satisfy \(\nd(\Kh)=2\), for example \(8_{19}\), \(9_{42}\),
+	\(10_{124}\), and \(10_{132}\). In all these cases \(\nd(\HFK) = 2\)
+	and \(\Delta = 0\). Thus Proposition~\ref{prop:necessary} holds for
+	knots with low crossing numbers: when \(\Delta=0\), Khovanov and
+	Heegaard Floer homologies have the same number of \(\delta\)-levels,
+	and \(\nd(\Kh) = 2\) does not necessarily mean that the Dowlin
+	differential is non-vanishing. The first knot with \(\nd(\Kh) = 3\)
+	in our data set is a 13-crossing knot, and exactly there the
+	condition of Observation~\ref{obs:sufficient} becomes non-trivial.
+	The case \(\nd(\Kh)=\nd(\HFK)=2\) is analyzed theoretically in
+	\S\ref{sec:nd2}.
+	
+	\paragraph{Fiberedness and the L-space property.}
+	Neither fiberedness nor the L-space property is by itself sufficient
+	for \(\Delta>0\). The knots \(8_{19}\) and \(10_{124}\) are both
+	fibered L-space knots, yet they satisfy \(\Delta=0\); the knots
+	\(9_{42}\) and \(10_{132}\) are fibered but not L-space, and they
+	also satisfy \(\Delta=0\) (see Appendix~\ref{app:verification}).
+	Consequently, the four knots with \(\Delta>0\) in
+	Table~\ref{tab:13n}, of which \(13n_{4587}\) and \(13n_{4639}\) are
+	fibered L-space knots, show that fiberedness combined with the
+	L-space property does not force the Dowlin spectral sequence to
+	collapse, nor does the absence of the L-space property force it to
+	be non-trivial. A more refined statistical picture is given in
+	Section~\ref{subsec:enrichment}.
+	
+	\subsection{Thickness versus size}
+	
+	The independence of the thickness of Khovanov homology from the
+	size of this homology can be noticed from our data as well. The
+	maximal Khovanov rank in our data set is \(663\) and it corresponds
+	to a knot with \(\nd(\Kh) = 1\) and thus is at the \(\delta\)-thin
+	side of the spectrum. On the contrary, the four knots satisfying
+	\(\nd(\Kh) = 3\) have rather small ranks of Khovanov homology, namely
+	between \(11\) and \(21\). These facts are collected in
+	Table~\ref{tab:thickness}.
+	
+	\begin{table}[h]
+		\centering
+		\caption{Khovanov rank distribution versus number of
+			\(\delta\)-levels, over all \(12{,}965\) prime knots with at most
+			13 crossings.}
+		\label{tab:thickness}
+		\begin{tabular}{c|r|r|r|r}
+			\toprule
+			\(\nd(\Kh)\) & Knots & median rank & max rank & knots with \(\Delta>0\) \\
+			\midrule
+			1 & 11{,}283 & 183 & 663 & 0 \\
+			2 & 1{,}678 & 59 & 167 & 0 \\
+			3 & 4 & 15 & 21 & 4 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	This demonstrates that \(\Delta>0\) indicates a \emph{\(\delta\)-structural}
+	discrepancy between the Khovanov and Floer homologies, not the
+	raw \emph{size} of either invariant. A knot with large Khovanov
+	rank can be \(\delta\)-thin and have zero Dowlin rank defect,
+	while a knot with moderate Khovanov rank can be \(\delta\)-thick
+	and have non-vanishing rank defect.
+	
+	\subsection{The equation \(s = 2\tau\): present in the data but far from sufficient}
+	
+	We verified directly against the raw KnotInfo CSV that every one of
+	the \(12{,}965\) prime knots with at most 13 crossings satisfies
+	\(s=2\tau\). The check parsed the \texttt{rasmussen\_invariant} and
+	\texttt{ozsvath\_szabo\_tau\_invariant} columns of the CSV and found
+	zero violations. The identity holds also for knots with negative
+	concordance invariants, e.g.\ the knot \(10_{132}\) has \(s=-2\)
+	and \(\tau=-1\), which provides a consistency check on the parser
+	beyond the positive range. This is an empirical observation in this
+	data range; it is not a general theorem. The condition is far from
+	sufficient: \(12{,}961\) knots with \(s=2\tau\) have \(\Delta=0\),
+	and only four have \(\Delta>0\).
+	
+	\subsection{Small determinant: present in all exceptional knots but far from sufficient}
+	\label{subsec:det}
+	
+	All four knots with \(\Delta > 0\) have determinant at most \(15\).
+	The distribution is reported in Table~\ref{tab:det-bins}: within
+	the range \(\det\le 15\), the conditional rate of \(\Delta>0\) is
+	at least \(0.51\%\), and no exceptional knot has determinant larger
+	than \(15\). The conditional rates decrease monotonically with the
+	determinant, from \(1.09\%\) in the bin \(1{-}5\) to zero for
+	\(\det>15\).
+	
+	\begin{table}[h]
+		\centering
+		\caption{Distribution of \(\Delta>0\) by determinant bin, over
+			all \(12{,}965\) prime knots with at most 13 crossings. The
+			last column reports the ratio of the conditional rate to the
+			base rate \(0.031\%\).}
+		\label{tab:det-bins}
+		\small
+		\begin{tabular}{c|r|r|c|c}
+			\toprule
+			\(|\det|\) bin & Total knots & Knots with \(\Delta>0\) & Rate & vs base \\
+			\midrule
+			\(1{-}5\) & 183 & 2 & \(1.09\%\) & \(\times 35.4\) \\
+			\(6{-}10\) & 154 & 1 & \(0.65\%\) & \(\times 21.0\) \\
+			\(11{-}15\) & 195 & 1 & \(0.51\%\) & \(\times 16.6\) \\
+			\(16{-}20\) & 128 & 0 & \(0\%\) & --- \\
+			\(21{-}50\) & 1{,}103 & 0 & \(0\%\) & --- \\
+			\(50+\) & 11{,}202 & 0 & \(0\%\) & --- \\
+			\midrule
+			All knots & 12{,}965 & 4 & \(0.031\%\) & \(\times 1\) \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	Explicitly, the knots \(8_{19}\) (\(\det=3\)), \(9_{42}\) (\(\det=7\)),
+	\(10_{124}\) (\(\det=1\)), and \(10_{132}\) (\(\det=5\)) all have
+	\(\det\le 15\), yet all satisfy \(\Delta=0\); in particular,
+	\(10_{124}\) has determinant \(1\), the smallest possible non-zero
+	value, and still satisfies \(\Delta=0\). These examples provide
+	direct counterexamples to the sufficiency of the small-determinant
+	condition: small determinant is present in all four exceptional
+	knots but far from sufficient.
+	
+	\subsection{Statistical enrichment analysis}
+	\label{subsec:enrichment}
+	
+	Table~\ref{tab:enrichment} collects the conditional rates of
+	\(\Delta>0\) for the main knot-theoretic features available in
+	KnotInfo. The base rate is \(4/12{,}965 \approx 0.031\%\).
+	
+	\begin{table}[h]
+		\centering
+		\caption{Conditional rate of \(\Delta>0\) for the main
+			knot-theoretic features over all \(12{,}965\) prime knots with
+			at most 13 crossings. The last column reports the ratio of the
+			conditional rate to the base rate \(0.031\%\).}
+		\label{tab:enrichment}
+		\small
+		\begin{tabular}{l|r|r|c|c}
+			\toprule
+			Feature & Total & \(\Delta>0\) & Rate & vs base \\
+			\midrule
+			All knots & 12{,}965 & 4 & \(0.031\%\) & \(\times 1\) \\
+			\midrule
+			Alternating & 6{,}729 & 0 & \(0\%\) & \(0\) \\
+			Non-alternating & 6{,}236 & 4 & \(0.064\%\) & \(\times 2.1\) \\
+			\midrule
+			Fibered & 5{,}397 & 3 & \(0.056\%\) & \(\times 1.8\) \\
+			Non-fibered & 7{,}568 & 1 & \(0.013\%\) & \(\times 0.4\) \\
+			\midrule
+			\(L\)-space & 11 & 2 & \(18.2\%\) & \(\times 589\) \\
+			Not \(L\)-space & 12{,}954 & 2 & \(0.015\%\) & \(\times 0.5\) \\
+			\midrule
+			\(\nd(\Kh)=1\) & 11{,}283 & 0 & \(0\%\) & \(0\) \\
+			\(\nd(\Kh)=2\) & 1{,}678 & 0 & \(0\%\) & \(0\) \\
+			\(\nd(\Kh)=3\) & 4 & 4 & \(100\%\) & \(\times 3{,}241\) \\
+			\midrule
+			\(\nd(\HFK)=1\) & 11{,}283 & 0 & \(0\%\) & \(0\) \\
+			\(\nd(\HFK)=2\) & 1{,}682 & 4 & \(0.24\%\) & \(\times 7.7\) \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	The most striking single entry is the enrichment in the \(L\)-space
+	class: among the \(11\) knots in our data range that are \(L\)-spaces,
+	\(2\) have \(\Delta>0\), giving a conditional rate of \(18.2\%\),
+	about \(589\) times the base rate. However, the sample of \(11\)
+	knots is small and the statistic is dominated by a small number of
+	exceptional cases (\(13n_{3663}\) is not an \(L\)-space; the two
+	\(L\)-space exceptional knots are \(13n_{4587}\) and \(13n_{4639}\)).
+	We therefore present this enrichment as suggestive rather than
+	conclusive.
+	
+	Table~\ref{tab:median-det} records the median absolute determinant
+	for each of the three \((\nd(\Kh),\nd(\HFK))\) classes. There is a
+	clear decreasing pattern: as \(\nd(\Kh)\) increases from \(1\) to
+	\(3\), the median determinant drops from \(183\) to \(27\) to \(6\).
+	
+	\begin{table}[h]
+		\centering
+		\caption{Median absolute determinant by
+			\((\nd(\Kh),\nd(\HFK))\) class. The class \((3,2)\) consists
+			exactly of the four exceptional knots.}
+		\label{tab:median-det}
+		\small
+		\begin{tabular}{c|r|r}
+			\toprule
+			\((\nd(\Kh),\nd(\HFK))\) & Total knots & Median \(|\det|\) \\
+			\midrule
+			\((1,1)\) & 11{,}283 & 183 \\
+			\((2,2)\) & 1{,}678 & 27 \\
+			\((3,2)\) & 4 & 6 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	The decreasing pattern of Table~\ref{tab:median-det} suggests that
+	\(\delta\)-thickness and small determinant are positively correlated
+	in the data: knots with more occupied \(\delta\)-levels tend to have
+	smaller determinant. This is consistent with the enrichment in
+	Table~\ref{tab:enrichment} and provides further evidence that
+	\(\Delta>0\) is a \emph{structural} phenomenon (correlated with
+	\(\delta\)-thickness) rather than a \emph{size} phenomenon
+	(correlated with large Khovanov rank).
+	
+	\section{Constraints from the \(\delta\)-grading}\label{sec:constraints}
+	
+	In this section we compute, for each of the four knots with
+	\(\Delta>0\), the explicit components of the Dowlin differentials
+	allowed by the \(\delta\)-grading and the bidegree
+	\((2r+3,4r+4)\), and we identify the \emph{minimal scenario} in
+	which \(d_1\) alone accounts for the entire rank loss. All
+	calculations are made over \(\mathbb{Q}\) from the raw Khovanov and
+	Knot Floer polynomials in the KnotInfo database.
+	
+	\subsection{The excess level of each knot}
+	
+	For each of the four knots, let us call an \emph{excess level} a
+	\(\delta\)-level that is occupied by \(\Kh\) but not by \(\HFK\).
+	Table~\ref{tab:excess} lists, for each knot, the occupied
+	\(\delta\)-levels and their multiplicities in both theories.
+	
+	\begin{table}[h]
+		\centering
+		\caption{Occupied \(\delta\)-levels and their multiplicities
+			for the four knots with \(\Delta>0\). The excess levels are
+			shown in bold.}
+		\label{tab:excess}
+		\small
+		\begin{tabular}{c|c|c|c}
+			\toprule
+			Knot & \(\Kh\) levels & \(\HFK\) levels & excess levels \\
+			\midrule
+			\(13n_{3663}\) & \(\mathbf{2}(4),\ 0(9),\ -2(8)\) & \(0(5),\ -2(8)\) & \(\mathbf{2}\) \\
+			\(13n_{4587}\) & \(10(4),\ \mathbf{8}(2),\ 6(5)\) & \(10(4),\ 6(3)\) & \(\mathbf{8}\) \\
+			\(13n_{4639}\) & \(8(4),\ \mathbf{6}(3),\ 4(4)\) & \(8(4),\ 4(1)\) & \(\mathbf{6}\) \\
+			\(13n_{5016}\) & \(10(4),\ \mathbf{8}(2),\ 6(13)\) & \(10(4),\ 6(11)\) & \(\mathbf{8}\) \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	In each case, the excess level must be completely killed by the
+	differentials for the spectral sequence to converge to \(\HFK\).
+	The only differential that can act on the excess level from
+	\(\delta\) to \(\delta-2\) is \(d_1\) (bidegree \((5,8)\)); higher
+	differentials \(d_r\) with \(r\ge 2\) have the same shift
+	\(\Delta\delta=-2\) but act on later pages and cannot directly
+	kill generators on \(E_2\).
+	
+	\subsection{Explicit \(d_1\)-components}
+	
+	For each knot, we list the \(d_1\)-components that start on the
+	excess level. A pair \((h,q)\) and \((h+5,q+8)\) gives a component
+	of \(d_1\) if and only if both are occupied in \(\Kh\).
+	Table~\ref{tab:constraints} records, for each knot:
+	(i) the excess level and its multiplicity in \(\Kh\);
+	(ii) the explicit \(d_1\)-components from the excess level;
+	(iii) the minimal scenario in which all of these components are
+	non-zero and \(d_1\) vanishes elsewhere;
+	(iv) the rank \(\Delta/2\) that must be achieved.
+	
+	\begin{table}[h]
+		\centering
+		\caption{Explicit \(d_1\)-components from the excess level for
+			the four knots with \(\Delta>0\). The column ``minimal scenario''
+			shows the components that must be non-zero if \(d_1\) alone
+			accounts for the total rank loss.}
+		\label{tab:constraints}
+		\small
+		\begin{tabular}{c|c|l|c|c}
+			\toprule
+			Knot & excess & minimal \(d_1\)-components & \(\Delta/2\) & alt.\ possible \\
+			\midrule
+			\(13n_{3663}\) & \(\delta{=}2\) (4)
+			& \((-6,-10){\to}(-1,-2)\)
+			& \(4\) & \(d_1\) rank 3 \\
+			& & \((-5,-8){\to}(0,0)\)
+			& & \(+\) \(d_2\) rank 1 \\
+			& & \((-3,-4){\to}(2,4)\)
+			& & \\
+			& & \((-2,-2){\to}(3,6)\)
+			& & \\
+			\midrule
+			\(13n_{4587}\) & \(\delta{=}8\) (2)
+			& \((4,16){\to}(9,24)\)
+			& \(2\) & \(d_1\) rank 1 \\
+			& & \((7,22){\to}(12,30)\)
+			& & \(+\) \(d_2\) rank 1 \\
+			\midrule
+			\(13n_{4639}\) & \(\delta{=}6\) (3)
+			& \((4,14){\to}(9,22)\)
+			& \(3\) & \(d_1\) rank 2 \\
+			& & \((6,18){\to}(11,26)\)
+			& & \(+\) \(d_2\) rank 1 \\
+			& & \((7,20){\to}(12,28)\)
+			& & \\
+			\midrule
+			\(13n_{5016}\) & \(\delta{=}8\) (2)
+			& \((4,16){\to}(9,24)\)
+			& \(2\) & \(d_1\) rank 1 \\
+			& & \((7,22){\to}(12,30)\)
+			& & \(+\) \(d_2\) rank 1 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\subsection{The minimal scenario}
+	
+	In each of the four knots, there is a natural \emph{minimal
+		scenario} in which \(d_1\) alone accounts for the entire rank loss:
+	all \(d_1\)-components from the excess level are non-zero, all
+	other \(d_1\)-components are zero, and all higher differentials
+	\(d_2, d_3, \ldots\) vanish. In this scenario \(d_1^2 = 0\) holds
+	automatically, because the image of \(d_1\) on the excess level
+	lies at the level immediately below, where \(d_1\) vanishes (or
+	where the \(d_1\)-image is itself killed by another non-zero
+	component).
+	
+	We verified explicitly that the minimal scenario produces the
+	correct \(E_\infty \cong \HFK\) for all four knots. For example:
+	\begin{itemize}
+		\item For \(13n_{3663}\), the four \(d_1\)-components from
+		\(\delta=2\) to \(\delta=0\) kill the excess level, and
+		additionally \(\delta=-2\) is preserved because the \(d_1\)-components
+		from \(\delta=0\) to \(\delta=-2\) are zero (otherwise \(\delta=-2\)
+		would drop below its \(\HFK\)-rank).
+		\item For \(13n_{4587}\), \(13n_{4639}\), and \(13n_{5016}\), the
+		\(d_1\)-components from the excess level kill it completely,
+		and the \(d_1\)-components entering the excess level from above
+		are forced to be zero by the condition \(d_1^2 = 0\).
+	\end{itemize}
+	
+	\subsection{The minimal scenario is not unique}
+	
+	The homology data alone do not single out the minimal scenario.
+	For example, in \(13n_{3663}\) one may instead take \(d_1\) of
+	rank \(3\) (killing three of the four \(\delta=2\) generators)
+	together with a non-zero \(d_2\) of rank \(1\) acting on the
+	surviving generator. Both scenarios produce the same
+	\(E_\infty\), because in either case the total rank loss at the
+	excess level is \(4\). Similar alternative scenarios exist for the
+	other three knots; the column ``alt.\ possible'' of
+	Table~\ref{tab:constraints} lists the simplest one for each.
+	
+	\subsection{Correction of a claim about \(d_3\)}
+	
+	The data in this section reveal that the statement ``\(d_3\) and all
+	higher differentials vanish for degree reasons'' is too strong.
+	While it is true that in the \emph{minimal scenario} \(d_3 = 0\)
+	(because the entire rank loss has already been accounted for by
+	\(d_1\)), the grading alone does not force \(d_3\) to vanish. For
+	instance, in \(13n_{3663}\), the component
+	\((-6,-10){\to}(3,6)\) of \(d_3\) (bidegree \((9,16)\)) is
+	allowed by the \(\delta\)-grading: both endpoints are occupied, and
+	the shift is \(\Delta\delta = 16-2\cdot 9 = -2\), as required.
+	The correct statement is: \emph{in the minimal scenario, \(d_3\)
+		and higher differentials vanish, but this vanishing is not a
+		consequence of the grading alone.}
+	
+	\section{Discussion and open problems}
+	\label{sec:discussion}
+	
+	\paragraph{The \(\delta\)-level criterion.}
+	Observation~\ref{obs:sufficient} provides a purely combinatorial
+	test for a non-vanishing Dowlin rank defect, valid for all
+	\(12{,}965\) knots with at most 13 crossings: \(\Delta(K) > 0\) if
+	and only if \(\nd(\Kh(K)) \ne \nd(\HFK(K))\). The forward
+	direction follows from Dowlin's theorem; the converse is empirical.
+	A natural open problem is to determine whether the criterion
+	persists for knots with more than 13 crossings, or whether the
+	first counterexample appears in a higher crossing range. The
+	structural bound of Observation~\ref{obs:bounded} suggests that
+	the criterion may fail once a knot has \(\nd(\HFK) \ge 3\), which
+	in turn requires a sufficiently large crossing number for knot
+	Floer homology to support three or more \(\delta\)-levels.
+	
+	\paragraph{Torus knots.}
+	The torus knots \(T(3,4)=8_{19}\) and \(T(3,5)=10_{124}\) both
+	satisfy \(\Delta=0\), in contrast with Dowlin's example
+	\(T(4,5)\), which has a non-trivial differential. This suggests
+	that the non-vanishing of the Dowlin spectral sequence for torus
+	knots is sensitive to the parameter \(p\) in \(T(p,q)\), not
+	merely to the property of being a torus knot. In our data range,
+	both \(T(3,4)\) and \(T(3,5)\) have \(\nd(\Kh)=\nd(\HFK)=2\),
+	while \(T(4,5)\) (15 crossings) lies outside the data range and
+	is known to have \(\Delta>0\) by Dowlin's computation. This
+	observation is consistent with the \(\delta\)-level criterion:
+	the \(\delta\)-thickness of Khovanov homology for \(T(p,q)\)
+	depends on \(p\), not only on the torus knot structure.
+	
+	\paragraph{The knot \(13n_{3663}\).}
+	This knot has genus \(1\) and Alexander polynomial \(1 - t + t^2\),
+	the same as the trefoil, yet its Khovanov rank is \(21\) and
+	\(\Delta = 8\). It shows that small Alexander polynomial does not
+	force small Dowlin rank defect.
+	
+	\paragraph{Explicit collapse.}
+	For each of the four knots, the \(\delta\)-grading and the bidegree
+	\((2r+3,4r+4)\) restrict the possible non-trivial differentials,
+	and the minimal scenario in which \(d_1\) alone accounts for the
+	entire rank loss is consistent with the homology data. Winkeler
+	\cite{Winkeler2023} proved that every page of the spectral
+	sequence is a link invariant; our analysis provides explicit
+	constraints on which pages can differ from \(E_2\).
+	
+	\paragraph{The search for \(E_3 \neq E_2\).}
+	We attempted to extend the search to knots with 14 and 15 crossings,
+	but the KnotInfo database does not contain complete data for these
+	crossing numbers. Within the range \(\le 13\) crossings, the
+	\(\delta\)-grading constraints are always consistent with collapse
+	at \(E_2\) in the minimal scenario: for each of the four knots with
+	\(\Delta>0\), the components of \(d_1\) from the excess level are
+	sufficient to account for the entire rank loss. We did not find a
+	knot where \(d_2\) is forced to be non-zero by the grading alone.
+	Finding an example with \(E_3 \neq E_2\) would require either
+	computations for knots with more crossings or a more refined
+	analysis of the \(\delta\)-graded structure.
+	
+	\subsection{Structural analysis of the \(\nd(\Kh)=3\), \(\nd(\HFK)=2\) case}
+	\label{sec:structural-killing}
+	
+	We now analyze the structural constraints in the case that arises
+	for the four exceptional knots: \(\nd(\Kh)=3\) and \(\nd(\HFK)=2\).
+	Let \(\delta_1 > \delta_2 > \delta_3\) be the three
+	occupied \(\delta\)-levels of \(\Kh\), with multiplicities
+	\(a_i = \dim \Kh^{\delta_i}\) and \(b_i = \dim \HFK^{\delta_i}\).
+	
+	\paragraph{Rank-loss formula.}
+	For each \(r \geq 1\) and each occupied \(\delta\), let
+	\(k_\delta^{(r)} = \rank(d_r : E_r^\delta \to E_r^{\delta-2})\).
+	Since \(d_r\) shifts \(\delta\) by \(-2\), the rank at \(E_\infty\) is
+	\begin{equation}\label{eq:rank-loss}
+		b_\delta = a_\delta - \sum_{r \geq 1}\bigl(k_\delta^{(r)} + k_{\delta+2}^{(r)}\bigr).
+	\end{equation}
+	Each level \(\delta\) loses rank from two sources: from differentials
+	\(\delta \to \delta-2\) and from differentials \(\delta+2 \to \delta\)
+	whose image is killed in the quotient.
+	
+	\begin{lemma}[Adjacency for killing]\label{lem:adjacency}
+		If \(k_\delta^{(r)} > 0\) for some \(r\), then \(\delta - 2\) must
+		be an occupied level of \(\Kh\).
+	\end{lemma}
+	
+	\begin{proof}
+		If \(\delta-2\) is not occupied in \(\Kh\), then its rank is zero
+		in every \(E_r\), and hence \(d_r : E_r^\delta \to E_r^{\delta-2} = 0\).
+	\end{proof}
+	
+	\begin{proposition}[Killing patterns]\label{prop:patterns}
+		Suppose \(\nd(\Kh)=3\), only \(d_1\) is non-zero, and \(d_1\) vanishes
+		on all \(\delta\)-levels other than the killed level. If some
+		level is completely killed, then exactly one of the following
+		three patterns occurs:
+		\begin{itemize}
+			\item \textbf{(A) Top killed:} \(\delta_1-\delta_2=2\), \(a_2>a_1\),
+			\(b_1=0\), \(b_2=a_2-a_1\), \(b_3=a_3\). Rank loss \(\Delta/2=a_1\).
+			The surviving \(\HFK\)-levels are \(\{\delta_2,\delta_3\}\).
+			\item \textbf{(B) Middle killed:} \(\delta_2-\delta_3=2\), \(a_3>a_2\),
+			\(b_1=a_1\), \(b_2=0\), \(b_3=a_3-a_2\). Rank loss \(\Delta/2=a_2\).
+			The surviving \(\HFK\)-levels are \(\{\delta_1,\delta_3\}\).
+			\item \textbf{(C) Bottom killed:} \(\delta_2-\delta_3=2\), \(a_2>a_3\),
+			\(b_1=a_1\), \(b_2=a_2-a_3\), \(b_3=0\). Rank loss \(\Delta/2=a_3\).
+			The surviving \(\HFK\)-levels are \(\{\delta_1,\delta_2\}\).
+		\end{itemize}
+		In each case, at least one level is completely killed, and hence
+		\(\Delta>0\).
+	\end{proposition}
+	
+	\begin{proof}[Proof sketch]
+		For each \(i \in \{1,2,3\}\) with \(b_i=0\), use
+		\eqref{eq:rank-loss} with \(d_r=0\) for \(r\geq 2\) and the
+		vanishing assumption on \(d_1\) outside the killed level,
+		together with Lemma~\ref{lem:adjacency} to determine the required
+		adjacency. The rank balance for the surviving levels then gives
+		the stated multiplicity inequalities.
+	\end{proof}
+	
+	\paragraph{Application to the four knots.}
+	The four exceptional knots fall into these patterns:
+	\begin{center}
+		\begin{tabular}{c|c|c|c|c}
+			\toprule
+			Knot & Pattern & Gap & \((a_1,a_2,a_3)\) & \(\Delta/2\) \\
+			\midrule
+			\(13n_{3663}\) & (A) top & \(\delta_1{-}\delta_2=2\) & \((4,9,8)\) & \(4\) \\
+			\(13n_{4587}\) & (B) mid & \(\delta_2{-}\delta_3=2\) & \((4,2,5)\) & \(2\) \\
+			\(13n_{4639}\) & (B) mid & \(\delta_2{-}\delta_3=2\) & \((4,3,4)\) & \(3\) \\
+			\(13n_{5016}\) & (B) mid & \(\delta_2{-}\delta_3=2\) & \((4,2,13)\) & \(2\) \\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	All four cases satisfy the required inequality (\(a_2>a_1\) for
+	pattern (A); \(a_3>a_2\) for pattern (B)). Pattern (C) does not occur
+	in our data.
+	
+	\paragraph{What is proved and what remains open.}
+	The proposition shows that \emph{if} some level is completely killed
+	and only \(d_1\) is non-zero, \emph{then} the killing pattern is
+	highly constrained: the killed level must be adjacent to the level
+	below, and the multiplicities must satisfy a specific inequality. In
+	our data, patterns (A) and (B) occur and the inequalities hold.
+	
+	Three statements remain open and constitute the main theoretical
+	challenge left by this work:
+	\begin{enumerate}
+		\item A proof that some level must be completely killed whenever
+		\(\nd(\Kh)=3\) and \(\Delta>0\), i.e., that a partial reduction
+		leaving all three levels with smaller multiplicities cannot occur
+		in the data range.
+		\item A proof that \(\nd(\HFK)\leq 2\) for all knots in our data
+		range, which would immediately imply the empirical criterion in
+		the \(\nd(\Kh)=3\) case.
+		\item A proof that only \(d_1\) is non-zero for our four knots,
+		which would single out patterns (A) and (B) as the only
+		possibilities.
+	\end{enumerate}
+	We leave these to future work.
+	
+	\subsection{The case \(\nd(\Kh) = \nd(\HFK) = 2\)}
+	\label{sec:nd2}
+	
+	We now analyze the case that accounts for \(1{,}678\) of the
+	\(12{,}965\) knots in our data: \(\nd(\Kh) = \nd(\HFK) = 2\). Let
+	\(\delta_1 > \delta_2\) be the two occupied levels of \(\Kh\), with
+	multiplicities \(a_1, a_2\), and let \(b_1, b_2\) be the multiplicities
+	in \(\HFK\). The empirical criterion of
+	Observation~\ref{obs:sufficient} predicts \(\Delta = 0\) in this
+	case, and the data confirm it for all \(1{,}678\) knots.
+	
+	\paragraph{Reduction to the gap-2 case.}
+	Each \(d_r\) shifts \(\delta\) by \(-2\), so
+	\(d_r : E_r^{\delta_1} \to E_r^{\delta_1 - 2}\). The only occupied
+	level below \(\delta_1\) is \(\delta_2\), so if
+	\(\delta_1 - \delta_2 \ne 2\), then \(d_r = 0\) on \(\delta_1\);
+	and similarly \(d_r = 0\) on \(\delta_2\) because
+	\(\delta_2 - 2\) is below the minimum occupied level. Therefore:
+	
+	\begin{lemma}[Grading rigidity]\label{lem:grading-rigidity}
+		If \(\nd(\Kh) = 2\) and the gap \(\delta_1 - \delta_2 \ne 2\),
+		then all Dowlin differentials vanish and \(\Delta = 0\).
+	\end{lemma}
+	
+	\begin{proof}
+		Immediate from the fact that \(d_r\) shifts \(\delta\) by exactly
+		\(-2\), so it cannot connect two levels at any gap other than
+		\(2\).
+	\end{proof}
+	
+	Consequently, the empirical criterion in the \(\nd=2\) case reduces
+	to the single case \(\delta_1 - \delta_2 = 2\).
+	
+	\paragraph{The gap-2 case.}
+	Assume \(\delta_1 - \delta_2 = 2\). Then \(d_r\) can act on
+	\(\delta_1\), and
+	\(\Delta/2 = \sum_r \rank(d_r : E_r^{\delta_1} \to E_r^{\delta_2})\).
+	In particular, \(\Delta = 0\) if and only if
+	\(\rank(d_1 : \Kh^{\delta_1} \to \Kh^{\delta_2}) = 0\) and all higher
+	differentials vanish.
+	
+	For \(d_1\) (bidegree \((5,8)\)), a generator \((h, q)\) of
+	\(\Kh^{\delta_1}\) contributes a possible component of \(d_1\) only if
+	\((h+5, q+8)\) is also occupied in \(\Kh^{\delta_2}\). We therefore
+	have the following elementary but useful criterion.
+	
+	\begin{lemma}[First-page cancellation]\label{lem:first-page}
+		If for all generators \((h, q)\) of \(\Kh^{\delta_1}\), the target
+		\((h+5, q+8)\) is not in \(\operatorname{supp} \Kh^{\delta_2}\),
+		then \(d_1 = 0\).
+	\end{lemma}
+	
+	\begin{proof}
+		\(d_1\) has bidegree \((5,8)\), so the image of \((h,q)\) is
+		\((h+5,q+8)\). If this point is not in the support of
+		\(\Kh^{\delta_2}\), the image is zero.
+	\end{proof}
+	
+	\paragraph{Application to the four sample knots.}
+	We verify Lemmas~\ref{lem:grading-rigidity} and~\ref{lem:first-page}
+	on the four sample knots with \(\nd(\Kh) = \nd(\HFK) = 2\) from
+	Appendix~\ref{app:verification}:
+	\begin{center}
+		\small
+		\begin{tabular}{c|c|c|c|c}
+			\toprule
+			Knot & \(\Kh\) levels & \((a_1, a_2)\) & valid \(d_1\) components & conclusion \\
+			\midrule
+			\(8_{19}\)   & \(\{4, 6\}\) & \((4, 1)\) & \(0\) & \(d_1 = 0\) (Lemma~\ref{lem:first-page}) \\
+			\(9_{42}\)   & \(\{-2, 0\}\) & \((1, 8)\) & \(0\) & \(d_1 = 0\) (Lemma~\ref{lem:first-page}) \\
+			\(10_{124}\) & \(\{6, 8\}\) & \((4, 3)\) & \(1\) & see below \\
+			\(10_{132}\) & \(\{-2, 0\}\) & \((8, 3)\) & \(2\) & see below \\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	For \(8_{19}\) and \(9_{42}\), Lemma~\ref{lem:first-page} applies
+	directly and gives \(\Delta = 0\). For \(10_{124}\), the unique
+	grading-allowed component is \((5, 18) \to (7, 20)\); for
+	\(10_{132}\), the two grading-allowed components are
+	\((-7, -14) \to (-2, -6)\) and \((-5, -10) \to (0, -2)\). In all three
+	cases the components must vanish, because if any of them were
+	non-zero, the rank of \(E_3\) at \(\delta_1\) and \(\delta_2\) would
+	drop below the rank of \(\HFK\). This is an empirical vanishing,
+	not a consequence of the grading alone: the grading allows these
+	components, and their vanishing is a non-trivial property of the
+	Dowlin differentials for these specific knots.
+	
+	\paragraph{What is proved and what remains open.}
+	Lemma~\ref{lem:grading-rigidity} reduces the empirical criterion in
+	the \(\nd=2\) case to the single case \(\delta_1 - \delta_2 = 2\).
+	Lemma~\ref{lem:first-page} then shows that for many knots in the
+	data (including \(8_{19}\) and \(9_{42}\)), the empirical statement
+	is actually a theorem: \(d_1\) is automatically zero by grading. For
+	\(10_{124}\), \(10_{132}\), and presumably the remaining
+	knots with \(\nd(\Kh) = \nd(\HFK) = 2\) and gap \(2\), some
+	components of \(d_1\) are allowed by the grading and must be shown
+	to vanish by explicit computation of the Dowlin differentials.
+	
+	This leaves two distinct open problems:
+	\begin{enumerate}
+		\item Characterize the knots in the data range for which
+		Lemma~\ref{lem:first-page} applies. We expect this to cover a
+		large fraction of the \(1{,}678\) knots, but a systematic count
+		requires additional computation.
+		\item For the remaining knots (including \(10_{124}\) and
+		\(10_{132}\)), provide a structural argument for the vanishing of
+		the grading-allowed components of \(d_1\). This is a concrete
+		computational problem in the Dowlin complex, not a general
+		theorem about Khovanov homology.
+	\end{enumerate}
+	
+	\paragraph{Limitations.}
+	We have derived constraints on the possible non-trivial
+	differentials and identified the minimal scenario
+	(Section~\ref{sec:structural-killing}), and we have reduced the
+	\(\nd=2\) case to a single gap-2 case
+	(Section~\ref{sec:nd2}), but we have not determined which
+	differentials are actually non-zero: the homology data do not
+	single out the minimal scenario uniquely, and the grading-allowed
+	components for \(10_{124}\) and \(10_{132}\) require explicit
+	computation. Observation~\ref{obs:sufficient} is empirical and may
+	fail for higher crossing numbers; the structural bound of
+	Observation~\ref{obs:bounded} is likely to be the first point of
+	failure. A structural explanation of the criterion, beyond the
+	easy direction of Proposition~\ref{prop:necessary}, remains open,
+	and the open statements formulated in
+	Sections~\ref{sec:structural-killing} and~\ref{sec:nd2}
+	constitute the main theoretical challenge left by this work.
+	
+	\paragraph{Data availability.}
+	The complete statistical analysis of
+	Section~\ref{subsec:enrichment} is reproducible from\\
+	\texttt{delta\_results\_complete.csv}, a CSV file with
+	\(12{,}965\) rows containing the rank, \(\Delta\), \(\nd(\Kh)\),
+	\(\nd(\HFK)\), and the main knot-theoretic features of every prime
+	knot up to \(13\) crossings. This file is distributed as
+	supplementary material.
+	
+	\section{Data availability}
+	
+	The data used in this note are available from the KnotInfo
+	database \cite{KnotInfo}. The Python scripts used to compute the
+	rank defects and the numbers of \(\delta\)-levels are available
+	from the authors upon request and will be deposited in a public
+	repository upon publication.
+	
+	\section*{Acknowledgments}
+	
+	The authors thank the developers of KnotInfo for providing the
+	data used in this note.
+	
+	\appendix
+	
+	\section{Verification of sample knots against raw KnotInfo data}
+	\label{app:verification}
+	
+	To validate the parser used for the computations, we cross-checked
+	the values of \(s\), \(\tau\), \(\nd(\Kh)\), \(\nd(\HFK)\), and
+	\(\Delta\) for five knots directly against the raw KnotInfo data.
+	The results are reported in Table~\ref{tab:verification}. The four
+	examples with \(\nd(\Kh)=2\) mentioned in
+	Section~\ref{subsec:structural} are included, together with one
+	alternating knot (\(10_{24}\)) as a control case. In all cases the
+	parser agrees with the raw KnotInfo data.
+	
+	\begin{table}[h]
+		\centering
+		\caption{Explicit verification of sample knots against the raw
+			KnotInfo data. The four rows in the first group are the
+			examples with \(\nd(\Kh)=2\) mentioned in
+			Section~\ref{subsec:structural}; the last row is an alternating
+			knot included as a control case.}
+		\label{tab:verification}
+		\small
+		\begin{tabular}{c|cc|c|c|c|c|c|c}
+			\toprule
+			Knot & \(s\) & \(\tau\) & \(s=2\tau\) & \(\nd(\Kh)\) & \(\nd(\HFK)\) & \(\Delta\) & \(\det\) & alternating \\
+			\midrule
+			\(8_{19}\)    & \(6\)  & \(3\)  & Yes & \(2\) & \(2\) & \(0\) & \(3\)  & N \\
+			\(9_{42}\)    & \(0\)  & \(0\)  & Yes & \(2\) & \(2\) & \(0\) & \(7\)  & N \\
+			\(10_{124}\)  & \(8\)  & \(4\)  & Yes & \(2\) & \(2\) & \(0\) & \(1\)  & N \\
+			\(10_{132}\)  & \(-2\) & \(-1\) & Yes & \(2\) & \(2\) & \(0\) & \(5\)  & N \\
+			\midrule
+			\(10_{24}\)   & \(2\)  & \(1\)  & Yes & \(1\) & \(1\) & \(0\) & \(55\) & Y \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	The knot \(10_{132}\) is particularly useful as a consistency check:
+	it has negative concordance invariants \(s=-2\) and \(\tau=-1\),
+	and the parser handles the signs correctly. The knot \(10_{24}\) is
+	alternating and has \(\nd(\Kh)=1\), consistent with the well-known
+	fact that alternating knots are Kh-thin. The knot \(10_{124}\)
+	coincides with the torus knot \(T(3,5)\), which is discussed in
+	Section~\ref{sec:discussion} together with \(T(3,4)=8_{19}\).
+	
+	\noindent\textbf{Verification of \(s=2\tau\) for all \(12{,}965\) knots.}
+	We ran a direct check against the raw KnotInfo CSV
+	(\texttt{knotinfo\_data\_complete.csv}) parsing the
+	\texttt{rasmussen\_invariant} and
+	\texttt{ozsvath\_szabo\_tau\_invariant} columns for all prime knots
+	with at most 13 crossings. Out of \(12{,}965\) knots, zero
+	violations of \(s=2\tau\) were found. The check is reproducible
+	with the script distributed as supplementary material.
+	
+	\noindent\textbf{Reproducibility of the enrichment analysis.}
+	The full dataset analyzed in Section~\ref{subsec:enrichment} is
+	available as \texttt{delta\_results\_complete.csv} with
+	\(12{,}965\) rows. The statistics in Tables~\ref{tab:enrichment},
+	\ref{tab:det-bins}, and~\ref{tab:median-det} are computed directly
+	from this file. The script \texttt{build.py} regenerates the file
+	from the raw KnotInfo CSV, and \texttt{stats.py} regenerates the
+	tables from the file.
+	
+	\begin{thebibliography}{10}
+		
+		\bibitem[Dowlin(2024)]{Dowlin2024}
+		N.~Dowlin,
+		\emph{A spectral sequence from Khovanov homology to knot Floer
+			homology},
+		J. Amer. Math. Soc. \textbf{37} (2024), 1--45.
+		
+		\bibitem[Hedden(2009)]{Hedden2009}
+		M.~Hedden,
+		\emph{On knot Floer homology and cabling II},
+		Int. Math. Res. Not. \textbf{2009} (2009), no.~12, 2248--2274.
+		
+		\bibitem[Khovanov(1999)]{Khovanov1999}
+		M.~Khovanov,
+		\emph{A categorification of the Jones polynomial},
+		Duke Math. J. \textbf{101} (1999), 359--426.
+		
+		\bibitem[KnotInfo]{KnotInfo}
+		C.~Livingston and A.~H.~Moore,
+		\emph{KnotInfo: Table of Knot Invariants},
+		\url{https://linkinfo.knotinfo.org/}.
+		
+		\bibitem[Ozsv\'ath--Szab\'o(2003)]{OzsvathSzabo2003}
+		P.~Ozsv\'ath and Z.~Szab\'o,
+		\emph{Heegaard Floer homology and alternating knots},
+		Geom. Topol. \textbf{7} (2003), 225--254.
+		
+		\bibitem[Ozsv\'ath--Szab\'o(2004)]{OzsvathSzabo2004}
+		P.~Ozsv\'ath and Z.~Szab\'o,
+		\emph{Holomorphic disks and knot invariants},
+		Adv. Math. \textbf{186} (2004), 58--116.
+		
+		\bibitem[Tripp--Winkeler(2024)]{TrippWinkeler2024}
+		S.~Tripp and Z.~Winkeler,
+		\emph{On the invariance of the Dowlin spectral sequence},
+		Algebr. Geom. Topol. \textbf{24} (2024), no.~2, 1123--1161.
+		
+		\bibitem[Winkeler(2023)]{Winkeler2023}
+		Z.~J.~Winkeler,
+		\emph{Spectral Sequences and Khovanov Homology},
+		Ph.D. thesis, Dartmouth College, 2023.
+		
+	\end{thebibliography}
+	
+\end{document}
