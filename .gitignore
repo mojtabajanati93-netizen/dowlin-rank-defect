@@ -1,0 +1,21 @@
+# Large input data (download separately - see data/README.md)
+data/knotinfo_data_complete.csv
+data/knotinfo_data_complete.xls
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# LaTeX auxiliary files
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.synctex.gz
+paper/*.bbl
+paper/*.blg
+
+# System files
+.DS_Store
+Thumbs.db
